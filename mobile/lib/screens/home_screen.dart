@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/bluetooth_printer_service.dart';
 import '../services/offline_sync_service.dart';
@@ -55,7 +55,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('TOUCAN DISTRIBUTION'),
+        title: Row(children: [Image.asset('assets/images/logo.png', height: 32), const SizedBox(width: 8), const Text('TOUCAN')]),
         actions: [
           IconButton(
             tooltip: 'إعدادات الطابعة الحرارية (80mm)',
@@ -269,3 +269,4 @@ class _DriverProfileTab extends StatelessWidget {
     );
   }
 }
+

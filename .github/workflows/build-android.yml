@@ -67,7 +67,9 @@ jobs:
 
       - name: Install Flutter dependencies
         working-directory: mobile
-        run: flutter pub get
+        run: |
+          flutter pub get
+          dart run flutter_launcher_icons
 
       - name: Build release APK
         working-directory: mobile
@@ -81,3 +83,4 @@ jobs:
         with:
           name: toucan-driver-apk
           path: mobile/build/app/outputs/flutter-apk/app-release.apk
+
