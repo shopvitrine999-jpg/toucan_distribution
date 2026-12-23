@@ -1,9 +1,8 @@
-name: Build Android Release APK
+﻿name: Build Android Release APK
 
 on:
   push:
-    branches:
-      - master
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
@@ -32,7 +31,6 @@ jobs:
           flutter create --platforms=android .
           python3 - <<'PY'
           from pathlib import Path
-
           manifest = Path('android/app/src/main/AndroidManifest.xml')
           if manifest.exists():
               content = manifest.read_text(encoding='utf-8')
@@ -62,14 +60,13 @@ jobs:
 
       - name: Build release APK
         working-directory: mobile
-        run: >
-          flutter build apk --release
-          --dart-define=SUPABASE_URL=https://thctspctllobkwfdtmop.supabase.co
-          --dart-define=SUPABASE_ANON_KEY=sb_publishable_MsGH_z_Aah7QdyJitUTllA_sF9lprNC
+        run: |
+          flutter build apk --release \
+            --dart-define=SUPABASE_URL=https://supabase.co \
+            --dart-define=SUPABASE_ANON_KEY=sb_publishable_MsGH_z_Aah7QdyJitUTllA_sF9lprNC
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: toucan-driver-apk
           path: mobile/build/app/outputs/flutter-apk/app-release.apk
-          if-no-files-found: error
