@@ -65,7 +65,7 @@ jobs:
                   gradle_file.write_text(g, encoding='utf-8')
           PY
 
-      - name: Install Flutter dependencies
+      - name: Install Flutter dependencies & generate launcher icon
         working-directory: mobile
         run: |
           flutter pub get
@@ -83,4 +83,3 @@ jobs:
         with:
           name: toucan-driver-apk
           path: mobile/build/app/outputs/flutter-apk/app-release.apk
-

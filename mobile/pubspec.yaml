@@ -1,35 +1,31 @@
-﻿name: toucan_driver
-description: Toucan Distribution driver mobile application with offline-first sync and POS.
+﻿name: toucan_mobile
+description: Toucan Distribution Driver App
 publish_to: 'none'
-version: 2.0.0+1
+version: 1.0.0+1
 
 environment:
-  sdk: '>=3.3.0 <4.0.0'
+  sdk: '>=3.2.0 <4.0.0'
 
 dependencies:
-  image: ^4.2.0
   flutter:
-  assets:
-    - assets/images/logo.png
     sdk: flutter
   supabase_flutter: ^2.8.0
   shared_preferences: ^2.3.2
   connectivity_plus: ^6.1.0
-  print_bluetooth_thermal: ^1.1.5
-  esc_pos_utils_plus: ^2.0.3
-  permission_handler: '>=11.3.0 <14.0.0'
+  print_bluetooth_thermal: ^1.1.1
+  esc_pos_utils_plus: ^2.0.4
+  permission_handler: ^11.3.1
+  image: ^4.2.0
 
 dev_dependencies:
-  flutter_launcher_icons: ^0.14.1
-  image: ^4.2.0
   flutter_test:
     sdk: flutter
-  flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.1
 
 flutter:
+  uses-material-design: true
   assets:
     - assets/images/logo.png
-  uses-material-design: true
 
 flutter_launcher_icons:
   android: true
