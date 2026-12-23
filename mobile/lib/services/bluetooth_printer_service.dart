@@ -1,5 +1,7 @@
 ﻿import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
+import 'package:flutter/services.dart';
+import 'package:image/image.dart' as img;
 import 'package:esc_pos_utils_plus/esc_pos_utils_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -574,4 +576,5 @@ class BluetoothPrinterService extends ChangeNotifier {
     );
   }
 }
+
 
