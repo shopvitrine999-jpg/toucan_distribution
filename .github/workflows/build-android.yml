@@ -1,0 +1,75 @@
+name: Build Android Release APK
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    name: Build Toucan Driver APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Generate Android platform files and inject permissions
+        working-directory: mobile
+        run: |
+          flutter create --platforms=android .
+          python3 - <<'PY'
+          from pathlib import Path
+
+          manifest = Path('android/app/src/main/AndroidManifest.xml')
+          if manifest.exists():
+              content = manifest.read_text(encoding='utf-8')
+              permissions = [
+                  'android.permission.INTERNET',
+                  'android.permission.ACCESS_NETWORK_STATE',
+                  'android.permission.BLUETOOTH',
+                  'android.permission.BLUETOOTH_ADMIN',
+                  'android.permission.BLUETOOTH_CONNECT',
+                  'android.permission.BLUETOOTH_SCAN',
+                  'android.permission.ACCESS_FINE_LOCATION',
+              ]
+              lines_to_add = [
+                  f'    <uses-permission android:name="{perm}"/>'
+                  for perm in permissions
+                  if perm not in content
+              ]
+              if lines_to_add:
+                  block = '\n'.join(lines_to_add) + '\n    <application'
+                  content = content.replace('<application', block, 1)
+                  manifest.write_text(content, encoding='utf-8')
+          PY
+
+      - name: Install Flutter dependencies
+        working-directory: mobile
+        run: flutter pub get
+
+      - name: Build release APK
+        working-directory: mobile
+        run: >
+          flutter build apk --release
+          --dart-define=SUPABASE_URL=https://thctspctllobkwfdtmop.supabase.co
+          --dart-define=SUPABASE_ANON_KEY=sb_publishable_MsGH_z_Aah7QdyJitUTllA_sF9lprNC
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: toucan-driver-apk
+          path: mobile/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error

@@ -1,0 +1,1126 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Toucan Distribution – لوحة إدارة التوزيع</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f1f5f7;
+      --surface: #ffffff;
+      --ink: #102a35;
+      --muted: #60747e;
+      --border: #dfe7eb;
+      --primary: #147d60;
+      --primary-dark: #0f624b;
+      --primary-soft: #e6f4ef;
+      --accent: #0f3a4a;
+      --warn-bg: #fff3d6;
+      --warn-ink: #8a5a00;
+      --danger: #b83838;
+      --danger-soft: #fdeaea;
+      --ok-bg: #e3f6ec;
+      --ok-ink: #0f6b48;
+      --shadow: 0 8px 24px rgba(16, 42, 53, 0.06);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Cairo', Tahoma, Arial, sans-serif;
+      line-height: 1.55;
+    }
+    header {
+      background: linear-gradient(135deg, #102a35 0%, #154150 100%);
+      color: #fff;
+      padding: 16px 4%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+    }
+    .brand { font-size: 20px; font-weight: 800; letter-spacing: 0.6px; }
+    .brand span { display: block; font-size: 11px; color: #9dd8c0; letter-spacing: 1.6px; font-weight: 600; }
+    .header-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: #e4f2f5;
+    }
+    .live-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      margin-left: 6px;
+    }
+    main { max-width: 1280px; margin: 22px auto; padding: 0 16px 48px; }
+    .panel {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    h2 { margin: 0 0 6px; font-size: 19px; font-weight: 800; }
+    h3 { margin: 0 0 10px; font-size: 16px; font-weight: 700; }
+    .muted { color: var(--muted); font-size: 13px; margin: 0; }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; color: var(--ink); }
+    input, select, textarea, button {
+      font: inherit;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+    }
+    input, select, textarea { width: 100%; margin-bottom: 12px; }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(20, 125, 96, 0.14);
+    }
+    button {
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      border: 0;
+      font-weight: 700;
+      transition: background 0.15s ease, transform 0.05s ease;
+      white-space: nowrap;
+    }
+    button:hover { background: var(--primary-dark); }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.secondary { background: var(--primary-soft); color: var(--primary-dark); }
+    button.secondary:hover { background: #d4ece3; }
+    button.danger { background: var(--danger); color: #fff; }
+    button.danger:hover { background: #962c2c; }
+    button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--border); }
+    button.ghost:hover { background: #f4f8fa; }
+    button.sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+
+    .login-wrap { max-width: 460px; margin: 36px auto; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      border-right: 4px solid var(--primary);
+    }
+    .kpi-card.warn { border-right-color: #d98218; }
+    .kpi-card.info { border-right-color: #1c6ea4; }
+    .kpi-card.dark { border-right-color: var(--accent); }
+    .kpi-label { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 24px; font-weight: 800; margin-top: 6px; color: var(--ink); }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      background: var(--surface);
+      padding: 8px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+    .tab-btn:hover { background: #eef4f6; color: var(--ink); }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1.5fr; gap: 18px; align-items: start; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 560px; }
+    th, td {
+      text-align: right;
+      padding: 11px 10px;
+      border-bottom: 1px solid #edf2f5;
+      font-size: 13.5px;
+      vertical-align: middle;
+    }
+    th { background: #f8fbfc; color: var(--muted); font-weight: 700; font-size: 12.5px; }
+    tr:hover td { background: #fafcfd; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge.pending, .badge.draft { background: var(--warn-bg); color: var(--warn-ink); }
+    .badge.approved, .badge.confirmed, .badge.open, .badge.active { background: var(--ok-bg); color: var(--ok-ink); }
+    .badge.rejected, .badge.cancelled, .badge.inactive { background: var(--danger-soft); color: var(--danger); }
+    .badge.closed { background: #e8eef2; color: #3d525e; }
+    .badge.doc-bl { background: #e0f2fe; color: #0369a1; }
+    .badge.doc-facture { background: #ede9fe; color: #5b21b6; }
+
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+    .alert {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      border: 1px solid #f5d896;
+    }
+    .alert.error { background: var(--danger-soft); color: var(--danger); border-color: #f3c2c2; }
+    .alert.ok { background: var(--ok-bg); color: var(--ok-ink); border-color: #b7e5ce; }
+    .num { font-variant-numeric: tabular-nums; direction: ltr; display: inline-block; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 42, 53, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 620px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 580px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      TOUCAN DISTRIBUTION
+      <span>لوحة الإدارة والعمليات – تونس (د.ت)</span>
+    </div>
+    <div class="header-meta">
+      <span id="liveBadge" class="pill hidden"><span class="live-dot"></span>متصل مباشرة</span>
+      <span id="sessionLabel" class="pill">غير مسجل</span>
+      <button id="refreshAllBtn" class="secondary sm hidden" type="button">تحديث البيانات</button>
+      <button id="logoutBtn" class="danger sm hidden" type="button">تسجيل الخروج</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Login View -->
+    <section id="loginPanel" class="panel login-wrap">
+      <h2>تسجيل دخول المدير</h2>
+      <p class="muted" style="margin-bottom:14px;">أدخل بيانات حساب المدير المسجل في Supabase (role = admin).</p>
+
+      <div id="configWarning" class="alert hidden">
+        مفتاح <code>SUPABASE_ANON_KEY</code> غير مضبوط في <code>admin/config.js</code>. يمكنك إدخاله مؤقتاً هنا للتجربة أو تعديل ملف الإعدادات:
+        <div style="margin-top:8px;">
+          <input id="runtimeAnonKey" type="password" placeholder="ألصق Supabase Anon Key هنا...">
+          <button id="saveRuntimeKeyBtn" class="secondary sm" type="button">حفظ المفتاح محلياً</button>
+        </div>
+      </div>
+
+      <label for="email">البريد الإلكتروني</label>
+      <input id="email" type="email" placeholder="manager@company.tn" autocomplete="email">
+
+      <label for="password">كلمة المرور</label>
+      <input id="password" type="password" placeholder="••••••••" autocomplete="current-password">
+
+      <button id="loginBtn" type="button" style="width:100%;">دخول إلى لوحة التحكم</button>
+      <p id="loginMsg" class="muted" style="margin-top:10px;"></p>
+    </section>
+
+    <!-- App Dashboard -->
+    <section id="appPanel" class="hidden">
+      <!-- KPI Stats -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">إجمالي المبيعات المؤكدة</div>
+          <div id="kpiSalesTotal" class="kpi-value">0.000 د.ت</div>
+          <div id="kpiSalesCount" class="kpi-sub">0 فاتورة مؤكدة</div>
+        </div>
+        <div class="kpi-card warn">
+          <div class="kpi-label">عملاء بانتظار الاعتماد</div>
+          <div id="kpiPendingCustomers" class="kpi-value">0</div>
+          <div id="kpiApprovedCustomers" class="kpi-sub">0 عميل معتمد</div>
+        </div>
+        <div class="kpi-card info">
+          <div class="kpi-label">الرحلات النشطة المفتوحة</div>
+          <div id="kpiOpenTrips" class="kpi-value">0</div>
+          <div id="kpiTrucksCount" class="kpi-sub">0 شاحنة مسجلة</div>
+        </div>
+        <div class="kpi-card dark">
+          <div class="kpi-label">المنتجات النشطة</div>
+          <div id="kpiActiveProducts" class="kpi-value">0</div>
+          <div id="kpiDriversCount" class="kpi-sub">0 سائق مسجل</div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="tabs" aria-label="أقسام الإدارة">
+        <button class="tab-btn active" data-tab="customers" type="button">اعتماد العملاء</button>
+        <button class="tab-btn" data-tab="fleet" type="button">الأسطول والرحلات</button>
+        <button class="tab-btn" data-tab="products" type="button">إدارة المنتجات</button>
+        <button class="tab-btn" data-tab="sales" type="button">سجل المبيعات والمدفوعات</button>
+      </nav>
+
+      <div id="globalNotice" class="alert hidden"></div>
+
+      <!-- Tab 1: Customers -->
+      <div id="tab-customers" class="tab-content">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>طلبات اعتماد العملاء</h2>
+              <p class="muted">العملاء الذين أضافهم السائقون وينتظرون موافقة المدير.</p>
+            </div>
+            <span id="pendingSummary" class="badge pending">0 طلب معلق</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>اسم العميل</th>
+                  <th>الهاتف</th>
+                  <th>النشاط</th>
+                  <th>المنطقة</th>
+                  <th>أضافه السائق</th>
+                  <th>الحالة</th>
+                  <th>الإجراء</th>
+                </tr>
+              </thead>
+              <tbody id="pendingRows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>العملاء المعتمدون</h2>
+              <p class="muted">قائمة العملاء المصرّح للسائقين بالبيع لهم.</p>
+            </div>
+            <input id="customerSearch" type="search" placeholder="ابحث باسم العميل أو المنطقة..." style="max-width:280px;margin:0;">
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>اسم العميل</th>
+                  <th>الهاتف</th>
+                  <th>النشاط</th>
+                  <th>المنطقة</th>
+                  <th>تاريخ الاعتماد</th>
+                  <th>إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="approvedRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Fleet & Trips -->
+      <div id="tab-fleet" class="tab-content hidden">
+        <div class="grid-2">
+          <div class="panel">
+            <h3>إضافة شاحنة جديدة</h3>
+            <p class="muted" style="margin-bottom:12px;">أضف شاحنة وعيّن لها السائق المسؤول.</p>
+            <label for="truckCode">رمز الشاحنة *</label>
+            <input id="truckCode" type="text" placeholder="TRK-01">
+            <label for="truckPlate">رقم اللوحة</label>
+            <input id="truckPlate" type="text" placeholder="195 تونس 4821">
+            <label for="truckDriver">السائق المعيّن</label>
+            <select id="truckDriver"></select>
+            <button id="addTruckBtn" type="button" style="width:100%;">حفظ الشاحنة</button>
+          </div>
+
+          <div class="panel">
+            <h3>فتح رحلة توزيع جديدة</h3>
+            <p class="muted" style="margin-bottom:12px;">اربط شاحنة بسائق لبدء رحلة بيع جديدة بحالة مفتوحة.</p>
+            <div class="form-grid">
+              <div>
+                <label for="tripTruck">الشاحنة *</label>
+                <select id="tripTruck"></select>
+              </div>
+              <div>
+                <label for="tripDriver">السائق *</label>
+                <select id="tripDriver"></select>
+              </div>
+            </div>
+            <label for="tripNotes">ملاحظات الرحلة</label>
+            <input id="tripNotes" type="text" placeholder="خط التوزيع الصباحي - المنطقة الشمالية">
+            <button id="openTripBtn" type="button" style="width:100%;">فتح الرحلة الآن</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>قائمة الشاحنات</h2>
+              <p class="muted">إدارة الشاحنات وتعيين السائقين.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الرمز</th>
+                  <th>رقم اللوحة</th>
+                  <th>السائق المعيّن</th>
+                  <th>الحالة</th>
+                  <th>إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="trucksRows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>الرحلات (المفتوحة والسابقة)</h2>
+              <p class="muted">يمكنك إغلاق أي رحلة مفتوحة بعد انتهاء التوزيع.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الشاحنة</th>
+                  <th>السائق</th>
+                  <th>الحالة</th>
+                  <th>تاريخ البدء</th>
+                  <th>تاريخ الإغلاق</th>
+                  <th>ملاحظات</th>
+                  <th>الإجراء</th>
+                </tr>
+              </thead>
+              <tbody id="tripsRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Products -->
+      <div id="tab-products" class="tab-content hidden">
+        <div class="grid-2">
+          <div class="panel">
+            <h3>إضافة منتج جديد</h3>
+            <p class="muted" style="margin-bottom:12px;">أدخل بيانات المنتج والسعر بالدينار التونسي (3 أرقام بعد الفاصلة).</p>
+            <label for="prodSku">رمز المنتج (SKU)</label>
+            <input id="prodSku" type="text" placeholder="PRD-001">
+            <label for="prodName">اسم المنتج *</label>
+            <input id="prodName" type="text" placeholder="مياه معدنية 1.5 لتر">
+            <div class="form-grid">
+              <div>
+                <label for="prodUnit">وحدة البيع *</label>
+                <input id="prodUnit" type="text" value="صندوق" placeholder="صندوق / قارورة">
+              </div>
+              <div>
+                <label for="prodPrice">سعر الوحدة (د.ت) *</label>
+                <input id="prodPrice" type="number" step="0.001" min="0" placeholder="0.000">
+              </div>
+            </div>
+            <button id="addProductBtn" type="button" style="width:100%;">إضافة المنتج</button>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>كتالوج المنتجات</h2>
+                <p class="muted">المنتجات المتاحة للبيع في تطبيق السائقين.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>SKU</th>
+                    <th>المنتج</th>
+                    <th>الوحدة</th>
+                    <th>السعر (د.ت)</th>
+                    <th>الحالة</th>
+                    <th>الإجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="productsRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Sales & Payments -->
+      <div id="tab-sales" class="tab-content hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>سجل الفواتير المؤكدة</h2>
+              <p class="muted">تحديث مباشر للفواتير التي تم تأكيدها من السائقين.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>رقم الفاتورة</th>
+                  <th>النوع</th>
+                  <th>العميل</th>
+                  <th>المنطقة / الهاتف</th>
+                  <th>السائق</th>
+                  <th>تاريخ البيع</th>
+                  <th>الإجمالي (د.ت)</th>
+                  <th>التفاصيل</th>
+                </tr>
+              </thead>
+              <tbody id="salesRows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>سجل المدفوعات والتحصيل</h2>
+              <p class="muted">الدفعات المالية المسجلة من العملاء.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>العميل</th>
+                  <th>المبلغ (د.ت)</th>
+                  <th>طريقة الدفع</th>
+                  <th>المُحصِّل</th>
+                  <th>تاريخ التحصيل</th>
+                  <th>ملاحظات</th>
+                </tr>
+              </thead>
+              <tbody id="paymentsRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Invoice Details Modal -->
+  <div id="saleModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="panel-head">
+        <h3 id="saleModalTitle">تفاصيل الفاتورة</h3>
+        <button id="closeModalBtn" class="ghost sm" type="button">إغلاق</button>
+      </div>
+      <div id="saleModalBody"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+    const STORAGE_KEY = 'toucan_runtime_anon_key';
+
+    let db = null;
+    let currentUser = null;
+    let realtimeChannel = null;
+    const state = {
+      profiles: [],
+      drivers: [],
+      customers: [],
+      trucks: [],
+      trips: [],
+      products: [],
+      sales: [],
+      payments: []
+    };
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function formatTND(val) {
+      const n = Number(val ?? 0);
+      return (Number.isFinite(n) ? n : 0).toFixed(3);
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '—';
+      try {
+        return new Date(iso).toLocaleString('ar-TN', {
+          year: 'numeric', month: '2-digit', day: '2-digit',
+          hour: '2-digit', minute: '2-digit'
+        });
+      } catch {
+        return iso;
+      }
+    }
+
+    function showNotice(text, type = 'ok') {
+      const el = $('globalNotice');
+      el.textContent = text;
+      el.className = `alert ${type === 'error' ? 'error' : type === 'warn' ? '' : 'ok'}`;
+      el.classList.remove('hidden');
+      clearTimeout(showNotice._t);
+      showNotice._t = setTimeout(() => el.classList.add('hidden'), 4500);
+    }
+
+    function getEffectiveConfig() {
+      const base = window.TOUCAN_CONFIG || {};
+      const runtimeKey = localStorage.getItem(STORAGE_KEY) || '';
+      const anonKey = (base.SUPABASE_ANON_KEY && !base.SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY'))
+        ? base.SUPABASE_ANON_KEY
+        : runtimeKey;
+      return {
+        url: base.SUPABASE_URL || 'https://thctspctllobkwfdtmop.supabase.co',
+        anonKey
+      };
+    }
+
+    function initClient() {
+      const cfg = getEffectiveConfig();
+      if (!cfg.anonKey || cfg.anonKey.includes('YOUR_SUPABASE_ANON_KEY')) {
+        $('configWarning').classList.remove('hidden');
+        $('loginMsg').textContent = 'يرجى ضبط SUPABASE_ANON_KEY أولاً لتسجيل الدخول.';
+        db = null;
+        return false;
+      }
+      $('configWarning').classList.add('hidden');
+      $('loginMsg').textContent = '';
+      db = window.supabase.createClient(cfg.url, cfg.anonKey);
+      return true;
+    }
+
+    async function init() {
+      // Try loading optional gitignored config.local.js if present
+      await new Promise(resolve => {
+        const s = document.createElement('script');
+        s.src = 'config.local.js';
+        s.onload = resolve;
+        s.onerror = resolve;
+        document.head.appendChild(s);
+      });
+
+      if (!initClient()) return;
+      const { data: { session } } = await db.auth.getSession();
+      if (session) await verifyAndShowApp(session.user);
+    }
+
+    async function verifyAndShowApp(user) {
+      const { data: profile, error } = await db
+        .from('profiles')
+        .select('id, full_name, role, active')
+        .eq('id', user.id)
+        .single();
+
+      if (error || !profile || profile.role !== 'admin' || !profile.active) {
+        await db.auth.signOut();
+        $('loginMsg').textContent = 'هذا الحساب لا يملك صلاحيات المدير (admin) أو غير مفعل.';
+        return;
+      }
+
+      currentUser = user;
+      $('loginPanel').classList.add('hidden');
+      $('appPanel').classList.remove('hidden');
+      $('logoutBtn').classList.remove('hidden');
+      $('refreshAllBtn').classList.remove('hidden');
+      $('liveBadge').classList.remove('hidden');
+      $('sessionLabel').textContent = `${profile.full_name || user.email} (مدير)`;
+
+      await loadAllData();
+      subscribeRealtime();
+    }
+
+    function subscribeRealtime() {
+      if (realtimeChannel || !db) return;
+      realtimeChannel = db
+        .channel('toucan-admin-live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'customers' }, () => loadAllData())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'sales' }, () => loadAllData())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'trips' }, () => loadAllData())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'payments' }, () => loadAllData())
+        .subscribe();
+    }
+
+    async function loadAllData() {
+      if (!db) return;
+      const [profilesRes, customersRes, trucksRes, tripsRes, productsRes, salesRes, paymentsRes] = await Promise.all([
+        db.from('profiles').select('id, full_name, role, active').order('full_name'),
+        db.from('customers').select('*').order('created_at', { ascending: false }),
+        db.from('trucks').select('*').order('code'),
+        db.from('trips').select('*').order('started_at', { ascending: false }),
+        db.from('products').select('*').order('created_at', { ascending: false }),
+        db.from('sales')
+          .select('id, trip_id, customer_id, driver_id, status, sold_at, total, notes, customers(name, phone, area), sale_items(id, product_id, quantity, unit_price, line_total)')
+          .eq('status', 'confirmed')
+          .order('sold_at', { ascending: false })
+          .limit(100),
+        db.from('payments')
+          .select('id, customer_id, sale_id, received_by, amount, method, received_at, notes, customers(name)')
+          .order('received_at', { ascending: false })
+          .limit(100)
+      ]);
+
+      const firstErr = [profilesRes, customersRes, trucksRes, tripsRes, productsRes, salesRes, paymentsRes]
+        .find(r => r.error)?.error;
+      if (firstErr) {
+        showNotice('خطأ أثناء جلب البيانات: ' + firstErr.message, 'error');
+        return;
+      }
+
+      state.profiles = profilesRes.data || [];
+      state.drivers = state.profiles.filter(p => p.role === 'driver');
+      state.customers = customersRes.data || [];
+      state.trucks = trucksRes.data || [];
+      state.trips = tripsRes.data || [];
+      state.products = productsRes.data || [];
+      state.sales = salesRes.data || [];
+      state.payments = paymentsRes.data || [];
+
+      renderKPIs();
+      renderCustomers();
+      renderFleetAndTrips();
+      renderProducts();
+      renderSalesAndPayments();
+    }
+
+    function profileName(id) {
+      const p = state.profiles.find(x => x.id === id);
+      return p ? (p.full_name || p.id.slice(0, 8)) : '—';
+    }
+
+    function truckLabel(id) {
+      const t = state.trucks.find(x => x.id === id);
+      return t ? `${t.code}${t.plate_number ? ' (' + t.plate_number + ')' : ''}` : '—';
+    }
+
+    function productName(id) {
+      const p = state.products.find(x => x.id === id);
+      return p ? `${p.name} (${p.unit})` : 'منتج';
+    }
+
+    function renderKPIs() {
+      const totalSales = state.sales.reduce((acc, s) => acc + Number(s.total || 0), 0);
+      const pendingCount = state.customers.filter(c => c.status === 'pending').length;
+      const approvedCount = state.customers.filter(c => c.status === 'approved').length;
+      const openTrips = state.trips.filter(t => t.status === 'open').length;
+      const activeProducts = state.products.filter(p => p.active).length;
+
+      $('kpiSalesTotal').innerHTML = `<span class="num">${formatTND(totalSales)}</span> د.ت`;
+      $('kpiSalesCount').textContent = `${state.sales.length} فاتورة مؤكدة`;
+      $('kpiPendingCustomers').textContent = pendingCount;
+      $('kpiApprovedCustomers').textContent = `${approvedCount} عميل معتمد`;
+      $('kpiOpenTrips').textContent = openTrips;
+      $('kpiTrucksCount').textContent = `${state.trucks.length} شاحنة مسجلة`;
+      $('kpiActiveProducts').textContent = activeProducts;
+      $('kpiDriversCount').textContent = `${state.drivers.length} سائق مسجل`;
+    }
+
+    function renderCustomers() {
+      const pending = state.customers.filter(c => c.status === 'pending');
+      $('pendingSummary').textContent = `${pending.length} طلب معلق`;
+      $('pendingRows').innerHTML = pending.map(c => `
+        <tr>
+          <td><strong>${esc(c.name)}</strong></td>
+          <td>${esc(c.phone || '—')}</td>
+          <td>${esc(c.business_type || '—')}</td>
+          <td>${esc(c.area || '—')}</td>
+          <td>${esc(profileName(c.created_by))}</td>
+          <td><span class="badge pending">بانتظار الاعتماد</span></td>
+          <td class="actions">
+            <button class="sm" onclick="updateCustomerStatus('${c.id}','approved')">اعتماد</button>
+            <button class="danger sm" onclick="updateCustomerStatus('${c.id}','rejected')">رفض</button>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="7" class="muted">لا توجد طلبات معلقة حالياً.</td></tr>';
+
+      const query = ($('customerSearch').value || '').trim().toLowerCase();
+      const approved = state.customers
+        .filter(c => c.status === 'approved')
+        .filter(c => !query ||
+          (c.name || '').toLowerCase().includes(query) ||
+          (c.area || '').toLowerCase().includes(query) ||
+          (c.phone || '').toLowerCase().includes(query));
+
+      $('approvedRows').innerHTML = approved.map(c => `
+        <tr>
+          <td><strong>${esc(c.name)}</strong></td>
+          <td>${esc(c.phone || '—')}</td>
+          <td>${esc(c.business_type || '—')}</td>
+          <td>${esc(c.area || '—')}</td>
+          <td>${formatDate(c.approved_at || c.created_at)}</td>
+          <td>
+            <button class="danger sm" onclick="updateCustomerStatus('${c.id}','rejected')">إيقاف</button>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" class="muted">لا يوجد عملاء معتمدون مطابقون.</td></tr>';
+    }
+
+    function renderFleetAndTrips() {
+      const driverOptions = '<option value="">— اختر السائق —</option>' +
+        state.drivers.filter(d => d.active).map(d =>
+          `<option value="${d.id}">${esc(d.full_name || d.id.slice(0, 8))}</option>`
+        ).join('');
+      const prevTruckDriver = $('truckDriver').value;
+      const prevTripDriver = $('tripDriver').value;
+      $('truckDriver').innerHTML = driverOptions;
+      $('tripDriver').innerHTML = driverOptions;
+      if (prevTruckDriver) $('truckDriver').value = prevTruckDriver;
+      if (prevTripDriver) $('tripDriver').value = prevTripDriver;
+
+      const activeTrucks = state.trucks.filter(t => t.active);
+      const prevTripTruck = $('tripTruck').value;
+      $('tripTruck').innerHTML = '<option value="">— اختر الشاحنة —</option>' +
+        activeTrucks.map(t =>
+          `<option value="${t.id}">${esc(t.code)} ${t.plate_number ? '(' + esc(t.plate_number) + ')' : ''}</option>`
+        ).join('');
+      if (prevTripTruck) $('tripTruck').value = prevTripTruck;
+
+      $('trucksRows').innerHTML = state.trucks.map(t => `
+        <tr>
+          <td><strong>${esc(t.code)}</strong></td>
+          <td>${esc(t.plate_number || '—')}</td>
+          <td>${esc(profileName(t.driver_id))}</td>
+          <td><span class="badge ${t.active ? 'active' : 'inactive'}">${t.active ? 'نشطة' : 'متوقفة'}</span></td>
+          <td class="actions">
+            <button class="secondary sm" onclick="toggleTruck('${t.id}', ${!t.active})">${t.active ? 'تعطيل' : 'تفعيل'}</button>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="5" class="muted">لا توجد شاحنات مسجلة بعد.</td></tr>';
+
+      const statusLabel = { open: 'مفتوحة', closed: 'مغلقة', cancelled: 'ملغاة' };
+      $('tripsRows').innerHTML = state.trips.map(tr => `
+        <tr>
+          <td>${esc(truckLabel(tr.truck_id))}</td>
+          <td>${esc(profileName(tr.driver_id))}</td>
+          <td><span class="badge ${esc(tr.status)}">${statusLabel[tr.status] || esc(tr.status)}</span></td>
+          <td>${formatDate(tr.started_at)}</td>
+          <td>${formatDate(tr.closed_at)}</td>
+          <td>${esc(tr.notes || '—')}</td>
+          <td class="actions">
+            ${tr.status === 'open'
+              ? `<button class="danger sm" onclick="closeTrip('${tr.id}')">إغلاق الرحلة</button>`
+              : '<span class="muted">—</span>'}
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="7" class="muted">لا توجد رحلات مسجلة بعد.</td></tr>';
+    }
+
+    function renderProducts() {
+      $('productsRows').innerHTML = state.products.map(p => `
+        <tr>
+          <td><code>${esc(p.sku || '—')}</code></td>
+          <td><strong>${esc(p.name)}</strong></td>
+          <td>${esc(p.unit)}</td>
+          <td><span class="num">${formatTND(p.unit_price)}</span> د.ت</td>
+          <td><span class="badge ${p.active ? 'active' : 'inactive'}">${p.active ? 'نشط' : 'موقوف'}</span></td>
+          <td class="actions">
+            <button class="secondary sm" onclick="toggleProduct('${p.id}', ${!p.active})">${p.active ? 'إيقاف' : 'تفعيل'}</button>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" class="muted">لا توجد منتجات مضافة بعد.</td></tr>';
+    }
+
+    function parseDocMeta(notes) {
+      const raw = String(notes || '').trim();
+      if (/^\[BL\]/i.test(raw)) {
+        return {
+          code: 'BL',
+          label: 'BL',
+          cls: 'doc-bl',
+          cleanNotes: raw.replace(/^\[BL\]\s*/i, '').trim()
+        };
+      }
+      if (/^\[FACTURE\]/i.test(raw)) {
+        return {
+          code: 'FACTURE',
+          label: 'Facture',
+          cls: 'doc-facture',
+          cleanNotes: raw.replace(/^\[FACTURE\]\s*/i, '').trim()
+        };
+      }
+      return {
+        code: 'FACTURE',
+        label: 'Facture',
+        cls: 'doc-facture',
+        cleanNotes: raw
+      };
+    }
+
+    function renderSalesAndPayments() {
+      $('salesRows').innerHTML = state.sales.map(s => {
+        const doc = parseDocMeta(s.notes);
+        return `
+        <tr>
+          <td><code>#${esc(s.id.slice(0, 8))}</code></td>
+          <td><span class="badge ${doc.cls}">${esc(doc.label)}</span></td>
+          <td><strong>${esc(s.customers?.name || '—')}</strong></td>
+          <td>${esc(s.customers?.area || '—')} • ${esc(s.customers?.phone || '—')}</td>
+          <td>${esc(profileName(s.driver_id))}</td>
+          <td>${formatDate(s.sold_at)}</td>
+          <td><strong><span class="num">${formatTND(s.total)}</span> د.ت</strong></td>
+          <td><button class="secondary sm" onclick="openSaleModal('${s.id}')">عرض البنود</button></td>
+        </tr>
+      `;
+      }).join('') || '<tr><td colspan="8" class="muted">لا توجد فواتير أو سندات تسليم مؤكدة حتى الآن.</td></tr>';
+
+      const methodLabels = { cash: 'نقداً', check: 'شيك', transfer: 'تحويل' };
+      $('paymentsRows').innerHTML = state.payments.map(p => `
+        <tr>
+          <td><strong>${esc(p.customers?.name || '—')}</strong></td>
+          <td><strong><span class="num">${formatTND(p.amount)}</span> د.ت</strong></td>
+          <td>${esc(methodLabels[p.method] || p.method)}</td>
+          <td>${esc(profileName(p.received_by))}</td>
+          <td>${formatDate(p.received_at)}</td>
+          <td>${esc(p.notes || '—')}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" class="muted">لا توجد مدفوعات مسجلة حتى الآن.</td></tr>';
+    }
+
+    window.updateCustomerStatus = async function(id, status) {
+      const { error } = await db.from('customers').update({
+        status,
+        approved_by: currentUser.id,
+        approved_at: new Date().toISOString()
+      }).eq('id', id);
+      if (error) showNotice('تعذر تحديث حالة العميل: ' + error.message, 'error');
+      else {
+        showNotice(status === 'approved' ? 'تم اعتماد العميل بنجاح.' : 'تم رفض/إيقاف العميل.');
+        await loadAllData();
+      }
+    };
+
+    window.toggleTruck = async function(id, active) {
+      const { error } = await db.from('trucks').update({ active }).eq('id', id);
+      if (error) showNotice(error.message, 'error');
+      else await loadAllData();
+    };
+
+    window.closeTrip = async function(id) {
+      const { error } = await db.from('trips').update({
+        status: 'closed',
+        closed_at: new Date().toISOString()
+      }).eq('id', id);
+      if (error) showNotice('تعذر إغلاق الرحلة: ' + error.message, 'error');
+      else {
+        showNotice('تم إغلاق الرحلة بنجاح.');
+        await loadAllData();
+      }
+    };
+
+    window.toggleProduct = async function(id, active) {
+      const { error } = await db.from('products').update({ active }).eq('id', id);
+      if (error) showNotice(error.message, 'error');
+      else await loadAllData();
+    };
+
+    window.openSaleModal = function(saleId) {
+      const s = state.sales.find(x => x.id === saleId);
+      if (!s) return;
+      const doc = parseDocMeta(s.notes);
+      $('saleModalTitle').textContent = `تفاصيل المستند #${s.id.slice(0, 8)}`;
+      const items = s.sale_items || [];
+      $('saleModalBody').innerHTML = `
+        <p class="muted" style="margin-bottom:12px;">
+          النوع: <span class="badge ${doc.cls}">${esc(doc.label)}</span> |
+          العميل: <strong>${esc(s.customers?.name || '—')}</strong> |
+          السائق: <strong>${esc(profileName(s.driver_id))}</strong> |
+          التاريخ: ${formatDate(s.sold_at)}
+          ${doc.cleanNotes ? `<br>ملاحظات: ${esc(doc.cleanNotes)}` : ''}
+        </p>
+        <div class="table-wrap">
+          <table style="min-width:100%;">
+            <thead>
+              <tr><th>المنتج</th><th>الكمية</th><th>سعر الوحدة</th><th>المجموع (د.ت)</th></tr>
+            </thead>
+            <tbody>
+              ${items.map(i => `
+                <tr>
+                  <td>${esc(productName(i.product_id))}</td>
+                  <td><span class="num">${Number(i.quantity).toFixed(2)}</span></td>
+                  <td><span class="num">${formatTND(i.unit_price)}</span></td>
+                  <td><strong><span class="num">${formatTND(i.line_total)}</span></strong></td>
+                </tr>
+              `).join('') || '<tr><td colspan="4" class="muted">لا توجد بنود.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:14px;text-align:left;font-size:17px;font-weight:800;">
+          الإجمالي النهائي: <span class="num">${formatTND(s.total)}</span> د.ت
+        </div>
+      `;
+      $('saleModal').classList.remove('hidden');
+    };
+
+    // Event bindings
+    $('saveRuntimeKeyBtn').onclick = () => {
+      const k = $('runtimeAnonKey').value.trim();
+      if (!k) return;
+      localStorage.setItem(STORAGE_KEY, k);
+      initClient();
+    };
+
+    $('loginBtn').onclick = async () => {
+      if (!db && !initClient()) return;
+      $('loginMsg').textContent = 'جارٍ التحقق...';
+      const { data, error } = await db.auth.signInWithPassword({
+        email: $('email').value.trim(),
+        password: $('password').value
+      });
+      if (error) {
+        $('loginMsg').textContent = 'فشل الدخول: ' + error.message;
+        return;
+      }
+      await verifyAndShowApp(data.user);
+    };
+
+    $('logoutBtn').onclick = async () => {
+      if (realtimeChannel && db) {
+        await db.removeChannel(realtimeChannel);
+        realtimeChannel = null;
+      }
+      if (db) await db.auth.signOut();
+      currentUser = null;
+      $('appPanel').classList.add('hidden');
+      $('logoutBtn').classList.add('hidden');
+      $('refreshAllBtn').classList.add('hidden');
+      $('liveBadge').classList.add('hidden');
+      $('loginPanel').classList.remove('hidden');
+      $('sessionLabel').textContent = 'غير مسجل';
+    };
+
+    $('refreshAllBtn').onclick = loadAllData;
+    $('customerSearch').oninput = renderCustomers;
+
+    $('tripTruck').onchange = () => {
+      const truck = state.trucks.find(t => t.id === $('tripTruck').value);
+      if (truck && truck.driver_id) $('tripDriver').value = truck.driver_id;
+    };
+
+    $('addTruckBtn').onclick = async () => {
+      const code = $('truckCode').value.trim();
+      if (!code) { showNotice('أدخل رمز الشاحنة.', 'error'); return; }
+      const { error } = await db.from('trucks').insert({
+        code,
+        plate_number: $('truckPlate').value.trim() || null,
+        driver_id: $('truckDriver').value || null,
+        active: true
+      });
+      if (error) { showNotice('تعذر إضافة الشاحنة: ' + error.message, 'error'); return; }
+      $('truckCode').value = '';
+      $('truckPlate').value = '';
+      showNotice('تمت إضافة الشاحنة بنجاح.');
+      await loadAllData();
+    };
+
+    $('openTripBtn').onclick = async () => {
+      const truckId = $('tripTruck').value;
+      const driverId = $('tripDriver').value;
+      if (!truckId || !driverId) {
+        showNotice('اختر الشاحنة والسائق لفتح الرحلة.', 'error');
+        return;
+      }
+      const { error } = await db.from('trips').insert({
+        truck_id: truckId,
+        driver_id: driverId,
+        status: 'open',
+        notes: $('tripNotes').value.trim() || null
+      });
+      if (error) { showNotice('تعذر فتح الرحلة: ' + error.message, 'error'); return; }
+      $('tripNotes').value = '';
+      showNotice('تم فتح الرحلة بنجاح.');
+      await loadAllData();
+    };
+
+    $('addProductBtn').onclick = async () => {
+      const name = $('prodName').value.trim();
+      const unit = $('prodUnit').value.trim() || 'وحدة';
+      const price = Number($('prodPrice').value);
+      if (!name || !Number.isFinite(price) || price < 0) {
+        showNotice('أدخل اسم المنتج وسعراً صحيحاً.', 'error');
+        return;
+      }
+      const { error } = await db.from('products').insert({
+        sku: $('prodSku').value.trim() || null,
+        name,
+        unit,
+        unit_price: Number(price.toFixed(3)),
+        active: true
+      });
+      if (error) { showNotice('تعذر إضافة المنتج: ' + error.message, 'error'); return; }
+      $('prodSku').value = '';
+      $('prodName').value = '';
+      $('prodPrice').value = '';
+      showNotice('تمت إضافة المنتج بنجاح.');
+      await loadAllData();
+    };
+
+    $('closeModalBtn').onclick = () => $('saleModal').classList.add('hidden');
+    $('saleModal').onclick = e => { if (e.target === $('saleModal')) $('saleModal').classList.add('hidden'); };
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+        btn.classList.add('active');
+        $('tab-' + btn.dataset.tab).classList.remove('hidden');
+      };
+    });
+
+    init();
+  </script>
+</body>
+</html>

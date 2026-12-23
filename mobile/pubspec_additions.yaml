@@ -1,0 +1,9 @@
+dependencies:
+  flutter:
+    sdk: flutter
+  supabase_flutter: ^2.8.0
+  shared_preferences: ^2.3.2
+  connectivity_plus: ^6.1.0
+  print_bluetooth_thermal: ^1.1.5
+  esc_pos_utils_plus: ^2.0.3
+  permission_handler: '>=11.3.0 <14.0.0'
